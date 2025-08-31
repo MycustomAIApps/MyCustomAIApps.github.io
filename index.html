@@ -1,0 +1,599 @@
+        .stats-grid-simple {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 0.9em;
+        }<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustainability Standards Counter</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 50vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2em;
+            font-weight: 300;
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0 5px;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .stats-panel {
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stats-header {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .standard-name {
+            font-weight: 500;
+            color: #34495e;
+        }
+        
+        .standard-count {
+            text-align: right;
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        
+        .standard-percentage {
+            text-align: right;
+            font-weight: 600;
+            color: #764ba2;
+            font-size: 0.9em;
+        }
+        
+        .chart-container {
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            height: 400px;
+        }
+        
+        .total-stats {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .total-number {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .export-section {
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .export-button {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            margin: 0 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .results {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌱 Sustainability Standards Counter</h1>
+        
+        <div class="input-section">
+            <h3>Input Data</h3>
+            <textarea id="inputData" placeholder="Paste your sustainability standards data here..."></textarea>
+        </div>
+        
+        <div class="button-group">
+            <button onclick="analyzeData()">🔍 Analyze Standards</button>
+            <button onclick="loadSampleData()">📊 Load Sample Data</button>
+            <button onclick="clearData()">🗑️ Clear</button>
+        </div>
+        
+        <div id="results" class="results" style="display: none;">
+            <div class="stats-panel">
+                <div class="total-stats">
+                    <div class="total-number" id="totalCount">0</div>
+                    <div>Total Mentions</div>
+                </div>
+                
+                <div class="stats-header">📈 Top 5 Standards with Percentages</div>
+                <div id="standardsList"></div>
+                
+                <div class="stats-header" style="margin-top: 20px;">📊 All Standards Count</div>
+                <div id="allStandardsList" style="max-height: 200px; overflow-y: auto;"></div>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="standardsChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="export-section" id="exportSection" style="display: none;">
+            <button class="export-button" onclick="exportToCSV()">📥 Export CSV</button>
+            <button class="export-button" onclick="exportToJSON()">📥 Export JSON</button>
+        </div>
+    </div>
+
+    <script>
+        let currentData = {};
+        let chart = null;
+
+        // Comprehensive mapping of standards with their variations and typos
+        const standardsMappings = {
+            'LEED': ['LEED', 'LLED', 'LEEDv4'],
+            'BREEAM': ['BREEAM', 'BREAM', 'BREEM'],
+            'CASBEE': ['CASBEE', 'VASBEE'],
+            'GREEN STAR': ['GREEN STAR', 'GREENSTAR', 'GREEN STARS', 'GREENMARK', 'GREEN MARK', 'GS'],
+            'DGNB': ['DGNB', 'DGND'],
+            'G-SEED': ['G-SEED', 'G-SEEED'],
+            'HQE': ['HQE'],
+            'GRIHA': ['GRIHA', 'GHIRA'],
+            'BEAM': ['BEAM', 'HK-BEAM', 'HKBEAM', 'BEAM PLUS', 'HKGBC'],
+            'GREEN GLOBES': ['GREEN GLOBES', 'GREEN BLOBES', 'GREEN GLOBE'],
+            'ENERGY STAR': ['ENERGY STAR', '3 STAR'],
+            'WELL': ['WELL'],
+            'NABERS': ['NABERS'],
+            'GBI': ['GBI'],
+            'LOTUS': ['LOTUS'],
+            'LIVING BUILDING CHALLENGE': ['LIVING BUILDING CHALLENGE', 'LBC', 'LIVING BUILDING'],
+            'CEDBIK': ['CEDBIK', 'ÇEDBİK', 'ÇEDBIK TURKEY'],
+            'SBTOOL': ['SBTOOL', 'SB TOOL', 'GBEL'],
+            'BERDE': ['BERDE'],
+            'B.E.S.T.': ['B.E.S.T.', 'BEST', 'BE.E.S.T.'],
+            'EEWH': ['EEWH', 'EEWH TAIWAN'],
+            'YES-TR': ['YES-TR', 'YeS-TR'],
+            'TREES': ['TREES'],
+            'GPRS': ['GPRS'],
+            'EDGE': ['EDGE'],
+            'ESTIDAMA': ['ESTIDAMA'],
+            'GSAS': ['GSAS'],
+            'GREEN SHIP': ['GREEN SHIP'],
+            'GREENRE': ['GREENRE'],
+            'GREENSHIP': ['GREENSHIP'],
+            'MINERGIE': ['MINERGIE'],
+            'MILJÖBYGGNAD': ['MILJÖBYGGNAD'],
+            'NORDIC ECOLABEL': ['NORDIC ECOLABEL', 'NORDIC SWAN'],
+            'ACTIVE HOUSE': ['ACTIVE HOUSE'],
+            'PEARL': ['PEARL'],
+            'LIDER A': ['LIDER A', 'LIDERA'],
+            'CEPAS': ['CEPAS'],
+            'TRUE ZERO WASTE': ['TRUE ZERO WASTE', 'TRUE ZERO', 'WASTE'],
+            'HQM': ['HQM'],
+            'GREENSL': ['GREENSL'],
+            'IGBC': ['IGBC', 'IGCC', 'IGBT'],
+            'BCA': ['BCA', 'BCA-GM', 'BCA GM'],
+            'EARTHCRAFT': ['EARTHCRAFT'],
+            'ASHRAE': ['ASHRAE', 'ANSI/ASHRAE/IESNA', 'ANSI/ASHRAE/USGBC/IES'],
+            'USGBC': ['USGBC'],
+            'CGBC': ['CGBC', 'CaGBC'],
+            'KGBC': ['KGBC', 'KGBCC', 'K-GBCS'],
+            'WORLDGBC': ['WORLDGBC'],
+            'GBCI': ['GBCI'],
+            'NGBC': ['NGBC'],
+            'SAGRS': ['SAGRS'],
+            'SGBC': ['SGBC'],
+            'ASGB': ['ASGB'],
+            'ESGB': ['ESGB'],
+            'GBCS': ['GBCS'],
+            'TGBP': ['TGBP'],
+            'BSAM': ['BSAM'],
+            'GBES': ['GBES'],
+            'CEEQUAL': ['CEEQUAL'],
+            'HPI': ['HPI'],
+            'AEGB': ['AEGB'],
+            'SBAT': ['SBAT'],
+            'GMS': ['GMS'],
+            'GREEN MARK': ['GREEN MARK', 'GREENMARK'],
+            'ECBC': ['ECBC'],
+            'ESMA': ['ESMA'],
+            'ADQCC': ['ADQCC'],
+            'GBS': ['GBS'],
+            'ESCALE': ['ESCALE'],
+            'ECO QUANTUM': ['ECO QUANTUM', 'ECO-QUANTUM'],
+            'ECO EFFECT': ['ECO EFFECT'],
+            'ECO PROFIL': ['ECO PROFIL', 'ECOPROFIL'],
+            'BOMA': ['BOMA'],
+            'ICC': ['ICC'],
+            'IES': ['IES'],
+            'CIBSE': ['CIBSE'],
+            'BEE INDIA': ['BEE INDIA'],
+            'IISBE': ['IISBE'],
+            'CESBA': ['CESBA'],
+            'IFC': ['IFC'],
+            'ALDREN': ['ALDREN'],
+            'KLIMA': ['KLIMA'],
+            'BES': ['BES'],
+            'COMBI': ['COMBI'],
+            'EVIA': ['EVIA'],
+            'RESTORE': ['RESTORE'],
+            'EPBD': ['EPBD'],
+            'EPC': ['EPC'],
+            'GHG': ['GHG'],
+            'SA-GHANA': ['SA-GHANA'],
+            'GB/T 50378': ['GB/T 50378'],
+            'BEES': ['BEES'],
+            'CSH': ['CSH'],
+            'BBAC': ['BBAC'],
+            'MEAM': ['MEAM']
+        };
+
+        function normalizeStandard(standard) {
+            const clean = standard.trim().toUpperCase();
+            
+            for (const [mainStandard, variations] of Object.entries(standardsMappings)) {
+                if (variations.includes(clean)) {
+                    return mainStandard;
+                }
+            }
+            
+            return clean;
+        }
+
+        function analyzeData() {
+            const inputText = document.getElementById('inputData').value;
+            if (!inputText.trim()) {
+                alert('Please enter some data to analyze!');
+                return;
+            }
+
+            const counts = {};
+            
+            // Split by commas first, then clean and split by other delimiters
+            const entries = inputText.split(',');
+            const standards = [];
+            
+            entries.forEach(entry => {
+                // Clean the entry and split by spaces/other delimiters while preserving multi-word standards
+                const cleaned = entry.trim();
+                if (cleaned) {
+                    // Check if it's a multi-word standard first
+                    const multiWordStandards = [
+                        'GREEN STAR', 'GREEN GLOBES', 'GREEN MARK', 'ENERGY STAR', 
+                        'LIVING BUILDING CHALLENGE', 'ACTIVE HOUSE', 'NORDIC ECOLABEL',
+                        'TRUE ZERO WASTE', 'ECO QUANTUM', 'ECO EFFECT', 'ECO PROFIL',
+                        'BEE INDIA', 'GREEN SHIP', 'LIDER A', 'B.E.S.T.', 'GB/T 50378'
+                    ];
+                    
+                    let found = false;
+                    for (const multiWord of multiWordStandards) {
+                        if (cleaned.toUpperCase().includes(multiWord)) {
+                            standards.push(multiWord);
+                            found = true;
+                            // Remove the found multi-word standard and continue with the rest
+                            const remaining = cleaned.toUpperCase().replace(multiWord, '').trim();
+                            if (remaining) {
+                                const parts = remaining.split(/[\s,]+/).filter(s => s.length > 1);
+                                standards.push(...parts);
+                            }
+                            break;
+                        }
+                    }
+                    
+                    if (!found) {
+                        // Split by spaces and other delimiters
+                        const parts = cleaned.split(/[\s]+/).filter(s => s.length > 1);
+                        standards.push(...parts);
+                    }
+                }
+            });
+
+            standards.forEach(standard => {
+                const normalized = normalizeStandard(standard);
+                if (normalized && normalized.length > 1 && !normalized.match(/^[,.\s]*$/)) {
+                    counts[normalized] = (counts[normalized] || 0) + 1;
+                }
+            });
+
+            // Sort by count (descending)
+            const sortedCounts = Object.entries(counts)
+                .sort(([,a], [,b]) => b - a);
+
+            currentData = Object.fromEntries(sortedCounts);
+            displayResults(currentData);
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            const standardsList = document.getElementById('standardsList');
+            const allStandardsList = document.getElementById('allStandardsList');
+            const totalCount = document.getElementById('totalCount');
+            const exportSection = document.getElementById('exportSection');
+
+            // Calculate total
+            const total = Object.values(data).reduce((sum, count) => sum + count, 0);
+            totalCount.textContent = total.toLocaleString();
+
+            // Get top 5 standards for detailed view with percentages
+            const topStandards = Object.entries(data).slice(0, 5);
+            
+            // Create top 5 standards list with percentages
+            standardsList.innerHTML = '';
+            topStandards.forEach(([standard, count]) => {
+                const percentage = ((count / total) * 100).toFixed(1);
+                const div = document.createElement('div');
+                div.className = 'stats-grid';
+                div.innerHTML = `
+                    <div class="standard-name">${standard}</div>
+                    <div class="standard-count">${count.toLocaleString()}</div>
+                    <div class="standard-percentage">${percentage}%</div>
+                `;
+                standardsList.appendChild(div);
+            });
+
+            // Create all standards list (simple view)
+            allStandardsList.innerHTML = '';
+            Object.entries(data).forEach(([standard, count]) => {
+                const div = document.createElement('div');
+                div.className = 'stats-grid-simple';
+                div.innerHTML = `
+                    <div class="standard-name">${standard}</div>
+                    <div class="standard-count">${count.toLocaleString()}</div>
+                `;
+                allStandardsList.appendChild(div);
+            });
+
+            // Create chart
+            createChart(data);
+
+            resultsDiv.style.display = 'grid';
+            exportSection.style.display = 'block';
+        }
+
+        function createChart(data) {
+            const ctx = document.getElementById('standardsChart').getContext('2d');
+            
+            if (chart) {
+                chart.destroy();
+            }
+
+            const labels = Object.keys(data); // Show ALL standards in chart
+            const values = Object.values(data);
+            const total = Object.values(data).reduce((sum, count) => sum + count, 0);
+            
+            // Generate enough colors for all standards
+            const baseColors = [
+                '#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe', '#00f2fe',
+                '#43e97b', '#38f9d7', '#ffecd2', '#fcb69f', '#a8edea', '#fed6e3',
+                '#ff9a9e', '#fecfef', '#ffeef0', '#ff8a80', '#82b1ff', '#b39ddb',
+                '#81c784', '#ffb74d', '#f06292', '#4db6ac', '#aed581', '#ffcc02',
+                '#ff7043', '#8e24aa', '#00acc1', '#689f38', '#f57c00', '#e91e63'
+            ];
+            
+            const colors = [];
+            for (let i = 0; i < labels.length; i++) {
+                colors.push(baseColors[i % baseColors.length]);
+            }
+
+            chart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#fff',
+                        hoverBorderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                padding: 8,
+                                usePointStyle: true,
+                                font: {
+                                    size: 10
+                                },
+                                boxWidth: 12,
+                                boxHeight: 12,
+                                generateLabels: function(chart) {
+                                    const data = chart.data;
+                                    if (data.labels.length && data.datasets.length) {
+                                        return data.labels.map((label, i) => {
+                                            const value = data.datasets[0].data[i];
+                                            const percentage = ((value / total) * 100).toFixed(1);
+                                            return {
+                                                text: `${label}: ${percentage}%`,
+                                                fillStyle: data.datasets[0].backgroundColor[i],
+                                                strokeStyle: data.datasets[0].borderColor,
+                                                lineWidth: data.datasets[0].borderWidth,
+                                                pointStyle: 'circle',
+                                                hidden: false,
+                                                index: i
+                                            };
+                                        });
+                                    }
+                                    return [];
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label;
+                                    const value = context.parsed;
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    layout: {
+                        padding: 10
+                    }
+                }
+            });
+        }
+
+        function loadSampleData() {
+            const sampleData = document.querySelector('antml\\:document_content').textContent;
+            document.getElementById('inputData').value = sampleData;
+            analyzeData();
+        }
+
+        function clearData() {
+            document.getElementById('inputData').value = '';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('exportSection').style.display = 'none';
+            if (chart) {
+                chart.destroy();
+                chart = null;
+            }
+            currentData = {};
+        }
+
+        function exportToCSV() {
+            if (Object.keys(currentData).length === 0) {
+                alert('No data to export!');
+                return;
+            }
+
+            const csvContent = "Standard,Count\n" + 
+                Object.entries(currentData)
+                    .map(([standard, count]) => `"${standard}",${count}`)
+                    .join('\n');
+
+            downloadFile(csvContent, 'sustainability_standards_count.csv', 'text/csv');
+        }
+
+        function exportToJSON() {
+            if (Object.keys(currentData).length === 0) {
+                alert('No data to export!');
+                return;
+            }
+
+            const jsonContent = JSON.stringify(currentData, null, 2);
+            downloadFile(jsonContent, 'sustainability_standards_count.json', 'application/json');
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Auto-load sample data on page load
+        window.onload = function() {
+            loadSampleData();
+        };
+    </script>
+</body>
+</html>
